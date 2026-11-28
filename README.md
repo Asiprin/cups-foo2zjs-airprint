@@ -1,14 +1,33 @@
 # cups-foo2zjs-airprint
 
-HP LaserJet CP1025/CP1025nw 的 CUPS + AirPrint Docker 镜像。支持 HP CP1025 的 `foo2zjs-z3` 驱动，可由 iOS、macOS、Android 和 Windows 通过同一个 CUPS 队列打印。
+## 项目简介
 
-GitHub Actions 会自动构建并发布多架构镜像：
+`cups-foo2zjs-airprint` 是面向 **HP LaserJet CP1025/CP1025nw** 的 USB 打印服务器项目。它把 CUPS、AirPrint/Avahi 和 `foo2zjs-z3` 打印驱动封装成 Docker 镜像，让一台 NAS、N1 盒子或 Linux 主机成为家庭局域网打印服务器。
+
+部署完成后，iOS、macOS、Android 和 Windows 都连接同一个 CUPS 队列，不需要在每台设备上安装 HP 厂商驱动。
+
+## 功能特点
+
+- 支持 HP CP1025/CP1025nw 的 `foo2zjs-z3` 驱动。
+- 支持 AirPrint 自动发现，iPhone、iPad 和 Mac 可直接打印。
+- Windows 可通过 IPP/HTTP URL 接入，Android 可通过 Mopria 打印。
+- GitHub Actions 自动构建 `linux/amd64` 和 `linux/arm64/v8` 镜像。
+- Docker Compose 一键部署，CUPS 配置持久化到 `data/`。
+- 默认使用 `/dev/usb/lp0`，并关闭 USB 自动挂起，降低长时间空闲后失效的概率。
+
+## 项目地址
+
+```text
+https://github.com/Asiprin/cups-foo2zjs-airprint
+```
+
+镜像地址：
 
 ```text
 ghcr.io/asiprin/cups-foo2zjs-airprint:latest
 ```
 
-支持架构：
+## 支持架构
 
 - `linux/amd64`
 - `linux/arm64/v8`
@@ -21,15 +40,31 @@ ghcr.io/asiprin/cups-foo2zjs-airprint:latest
 - 已连接 HP CP1025 USB 打印机。
 - 最好提供 `/dev/usb/lp0`；镜像默认使用 `parallel:/dev/usb/lp0`。
 
-## 快速部署
+## 部署教程
 
-上传 `docker-compose.yml` 和 `.env.example` 到 NAS，例如：
+### 1. 获取项目
+
+推荐直接克隆 GitHub 仓库：
+
+```bash
+git clone https://github.com/Asiprin/cups-foo2zjs-airprint.git
+cd cups-foo2zjs-airprint
+```
+
+如果 NAS 不方便执行 `git clone`，也可以只上传这两个文件：
+
+```text
+docker-compose.yml
+.env.example
+```
+
+NAS 上建议使用独立目录：
 
 ```text
 /volume1/docker/cups-airprint/
 ```
 
-进入目录并创建配置：
+### 2. 创建环境变量
 
 ```bash
 cd /volume1/docker/cups-airprint
@@ -43,13 +78,17 @@ vi .env
 CUPSPASSWORD=你的强密码
 ```
 
-如果 GHCR 镜像设置为私有，先登录：
+### 3. 登录 GHCR（私有镜像）
+
+如果 GitHub Container Registry 镜像设置为私有，先登录：
 
 ```bash
 echo '你的 GitHub Personal Access Token' | docker login ghcr.io -u Asiprin --password-stdin
 ```
 
-拉取并启动：
+建议使用有效期较短、只具备 `read:packages` 权限的 PAT。
+
+### 4. 拉取并启动容器
 
 ```bash
 docker compose pull
@@ -57,13 +96,15 @@ docker compose up -d
 docker compose ps
 ```
 
-检查打印队列：
+`docker compose pull` 会根据 NAS 架构自动选择 amd64 或 arm64 镜像，不需要在 NAS 上编译。
+
+### 5. 验证打印服务
 
 ```bash
 curl http://127.0.0.1:631/printers/
 ```
 
-CUPS 管理页面：
+也可以打开 CUPS 管理页面：
 
 ```text
 http://NAS的IP:631/admin
@@ -75,7 +116,7 @@ http://NAS的IP:631/admin
 HP_LaserJet_CP_1025
 ```
 
-## USB 检查
+### 6. 检查 USB 打印机
 
 ```bash
 lsusb
