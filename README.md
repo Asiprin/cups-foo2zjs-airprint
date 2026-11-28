@@ -32,6 +32,20 @@ ghcr.io/asiprin/cups-foo2zjs-airprint:latest
 - `linux/amd64`
 - `linux/arm64/v8`
 
+GHCR 上的同一个 `latest` 标签是**多架构镜像清单**，同时包含 x86_64 和 ARM64 版本：
+
+- x86_64 NAS/主机：Docker 自动拉取 `linux/amd64`。
+- ARM64 NAS/N1/树莓派：Docker 自动拉取 `linux/arm64/v8`。
+- 部署时不需要手动选择架构，也不需要在 NAS 上重新编译。
+
+拉取后可确认当前 NAS 使用的架构：
+
+```bash
+docker image inspect \
+  ghcr.io/asiprin/cups-foo2zjs-airprint:latest \
+  --format '{{.Os}}/{{.Architecture}}'
+```
+
 ## NAS 部署要求
 
 - Docker 20+ 或 Docker Compose v2。
@@ -41,6 +55,31 @@ ghcr.io/asiprin/cups-foo2zjs-airprint:latest
 - 最好提供 `/dev/usb/lp0`；镜像默认使用 `parallel:/dev/usb/lp0`。
 
 ## 部署教程
+
+### Docker Compose 完整命令
+
+以下命令适用于大多数 Linux NAS。x86_64 和 ARM64 NAS 使用相同命令：
+
+```bash
+mkdir -p /volume1/docker
+cd /volume1/docker
+git clone https://github.com/Asiprin/cups-foo2zjs-airprint.git
+cd cups-foo2zjs-airprint
+
+cp .env.example .env
+vi .env
+
+docker compose pull
+docker compose up -d
+docker compose ps
+docker compose logs -f --tail 100 airprint
+```
+
+按 `Ctrl+C` 可退出日志显示，容器会继续在后台运行。
+
+如果不是 NAS，可将 `/volume1/docker` 替换为其他普通 Linux 目录，例如 `/opt/docker`。
+
+旧版 Docker Compose 可将 `docker compose` 替换为 `docker-compose`。
 
 ### 1. 获取项目
 
