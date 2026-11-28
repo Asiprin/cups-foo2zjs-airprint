@@ -1,0 +1,8 @@
+.env
+data/
+*.tar
+*.tar.gz
+*.key
+*.crt
+.DS_Store
+

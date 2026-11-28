@@ -1,0 +1,18 @@
+services:
+  airprint:
+    image: ghcr.io/asiprin/cups-foo2zjs-airprint:latest
+    container_name: airprint
+    restart: always
+    network_mode: host
+    privileged: true
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      CUPSADMIN: ${CUPSADMIN:-admin}
+      CUPSPASSWORD: ${CUPSPASSWORD:?请在 .env 中设置 CUPSPASSWORD}
+      AVAHI_HOSTNAME: ${AVAHI_HOSTNAME:-cups-airprint}
+    volumes:
+      - ./data/config:/config
+      - ./data/services:/services
+      - /dev/bus/usb:/dev/bus/usb
+      - /var/run/dbus:/var/run/dbus
+

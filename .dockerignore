@@ -1,0 +1,10 @@
+.git
+.github
+.env
+data
+README.md
+*.tar
+*.tar.gz
+*.key
+*.crt
+
