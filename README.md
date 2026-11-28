@@ -56,17 +56,22 @@ docker image inspect \
 
 ## 部署教程
 
-### Docker Compose 完整命令
+### 直接拉取 GHCR 镜像部署（推荐）
 
-以下命令适用于大多数 Linux NAS。x86_64 和 ARM64 NAS 使用相同命令：
+以下命令直接从 GitHub Container Registry 拉取镜像，**不需要下载、导出或上传 Docker 镜像包**。x86_64 和 ARM64 NAS 使用相同命令：
 
 ```bash
-mkdir -p /volume1/docker
-cd /volume1/docker
-git clone https://github.com/Asiprin/cups-foo2zjs-airprint.git
-cd cups-foo2zjs-airprint
+mkdir -p /volume1/docker/cups-airprint
+cd /volume1/docker/cups-airprint
 
-cp .env.example .env
+curl -fsSL \
+  https://raw.githubusercontent.com/Asiprin/cups-foo2zjs-airprint/main/docker-compose.yml \
+  -o docker-compose.yml
+
+curl -fsSL \
+  https://raw.githubusercontent.com/Asiprin/cups-foo2zjs-airprint/main/.env.example \
+  -o .env
+
 vi .env
 
 docker compose pull
@@ -81,26 +86,23 @@ docker compose logs -f --tail 100 airprint
 
 旧版 Docker Compose 可将 `docker compose` 替换为 `docker-compose`。
 
-### 1. 获取项目
+上述命令会直接拉取：
 
-推荐直接克隆 GitHub 仓库：
+```text
+ghcr.io/asiprin/cups-foo2zjs-airprint:latest
+```
+
+不需要执行 `docker load`，也不需要上传 `cups-foo2zjs-image.tar.gz` 或其他镜像归档。
+
+GitHub 仓库保存源码和 Compose 配置；实际镜像保存在 GitHub Container Registry（GHCR）中。
+
+### 1. 获取源码（可选）
+
+只有需要修改源码、Dockerfile 或自行构建时才需要克隆仓库：
 
 ```bash
 git clone https://github.com/Asiprin/cups-foo2zjs-airprint.git
 cd cups-foo2zjs-airprint
-```
-
-如果 NAS 不方便执行 `git clone`，也可以只上传这两个文件：
-
-```text
-docker-compose.yml
-.env.example
-```
-
-NAS 上建议使用独立目录：
-
-```text
-/volume1/docker/cups-airprint/
 ```
 
 ### 2. 创建环境变量
