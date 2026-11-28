@@ -10,7 +10,6 @@ RUN apk add --no-cache \
       cups-dev \
       cups-filters \
       cups-libs \
-      cups-pdf \
       dbus \
       ghostscript \
       gcompat \
