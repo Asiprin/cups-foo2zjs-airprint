@@ -58,20 +58,45 @@ docker image inspect \
 
 ### 直接拉取 GHCR 镜像部署（推荐）
 
-以下命令直接从 GitHub Container Registry 拉取镜像，**不需要下载、导出或上传 Docker 镜像包**。x86_64 和 ARM64 NAS 使用相同命令：
+以下配置直接从 GitHub Container Registry 拉取镜像，**不需要下载、导出或上传 Docker 镜像包**。x86_64 和 ARM64 NAS 使用相同配置。
+
+创建 `docker-compose.yml`，内容如下：
+
+```yaml
+services:
+  airprint:
+    image: ghcr.io/asiprin/cups-foo2zjs-airprint:latest
+    container_name: airprint
+    restart: always
+    network_mode: host
+    privileged: true
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+      - CUPSADMIN=${CUPSADMIN:-admin}
+      - CUPSPASSWORD=${CUPSPASSWORD:?请在 .env 中设置 CUPSPASSWORD}
+      - AVAHI_HOSTNAME=${AVAHI_HOSTNAME:-cups-airprint}
+    volumes:
+      - ./data/config:/config
+      - ./data/services:/services
+      - /dev/bus/usb:/dev/bus/usb
+      - /var/run/dbus:/var/run/dbus
+```
+
+创建 `.env`，内容如下，并修改密码：
+
+```dotenv
+TZ=Asia/Shanghai
+CUPSADMIN=admin
+CUPSPASSWORD=请改成强密码
+AVAHI_HOSTNAME=cups-airprint
+```
+
+然后执行：
 
 ```bash
 mkdir -p /volume1/docker/cups-airprint
 cd /volume1/docker/cups-airprint
-
-curl -fsSL \
-  https://raw.githubusercontent.com/Asiprin/cups-foo2zjs-airprint/main/docker-compose.yml \
-  -o docker-compose.yml
-
-curl -fsSL \
-  https://raw.githubusercontent.com/Asiprin/cups-foo2zjs-airprint/main/.env.example \
-  -o .env
-
+vi docker-compose.yml
 vi .env
 
 docker compose pull
@@ -85,6 +110,10 @@ docker compose logs -f --tail 100 airprint
 如果不是 NAS，可将 `/volume1/docker` 替换为其他普通 Linux 目录，例如 `/opt/docker`。
 
 旧版 Docker Compose 可将 `docker compose` 替换为 `docker-compose`。
+
+如果使用 NAS 的 Container Manager/Docker 图形界面，可直接把上面的 YAML 粘贴到项目的 Docker Compose 配置中，并在环境变量中设置 `CUPSPASSWORD`。
+
+本项目没有 `ports` 映射，是因为使用了 `network_mode: host`。CUPS 的 `631` 端口和 AirPrint 的 mDNS 服务直接使用 NAS 主机网络，这样才能被 iOS/macOS 自动发现。
 
 上述命令会直接拉取：
 
