@@ -6,10 +6,10 @@ services:
     network_mode: host
     privileged: true
     environment:
-      TZ: ${TZ:-Asia/Shanghai}
-      CUPSADMIN: ${CUPSADMIN:-admin}
-      CUPSPASSWORD: ${CUPSPASSWORD:?请在 .env 中设置 CUPSPASSWORD}
-      AVAHI_HOSTNAME: ${AVAHI_HOSTNAME:-cups-airprint}
+      TZ: Asia/Shanghai
+      CUPSADMIN: admin
+      CUPSPASSWORD: local-only-change-me
+      AVAHI_HOSTNAME: cups-airprint
     volumes:
       - ./data/config:/config
       - ./data/services:/services

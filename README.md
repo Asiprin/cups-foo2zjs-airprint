@@ -71,10 +71,10 @@ services:
     network_mode: host
     privileged: true
     environment:
-      - TZ=${TZ:-Asia/Shanghai}
-      - CUPSADMIN=${CUPSADMIN:-admin}
-      - CUPSPASSWORD=${CUPSPASSWORD:?请在 .env 中设置 CUPSPASSWORD}
-      - AVAHI_HOSTNAME=${AVAHI_HOSTNAME:-cups-airprint}
+      - TZ=Asia/Shanghai
+      - CUPSADMIN=admin
+      - CUPSPASSWORD=local-only-change-me
+      - AVAHI_HOSTNAME=cups-airprint
     volumes:
       - ./data/config:/config
       - ./data/services:/services
@@ -82,22 +82,12 @@ services:
       - /var/run/dbus:/var/run/dbus
 ```
 
-创建 `.env`，内容如下，并修改密码：
-
-```dotenv
-TZ=Asia/Shanghai
-CUPSADMIN=admin
-CUPSPASSWORD=请改成强密码
-AVAHI_HOSTNAME=cups-airprint
-```
-
-然后执行：
+不需要创建 `.env` 文件。直接执行：
 
 ```bash
 mkdir -p /volume1/docker/cups-airprint
 cd /volume1/docker/cups-airprint
 vi docker-compose.yml
-vi .env
 
 docker compose pull
 docker compose up -d
@@ -111,7 +101,20 @@ docker compose logs -f --tail 100 airprint
 
 旧版 Docker Compose 可将 `docker compose` 替换为 `docker-compose`。
 
-如果使用 NAS 的 Container Manager/Docker 图形界面，可直接把上面的 YAML 粘贴到项目的 Docker Compose 配置中，并在环境变量中设置 `CUPSPASSWORD`。
+如果使用 NAS 的 Container Manager/Docker 图形界面，可直接把上面的 YAML 粘贴到项目的 Docker Compose 配置中，不需要配置环境变量文件。
+
+默认 CUPS 管理账号密码为：
+
+```text
+用户名：admin
+密码：local-only-change-me
+```
+
+如需修改密码，直接编辑 `docker-compose.yml` 中的 `CUPSPASSWORD`，然后执行：
+
+```bash
+docker compose up -d
+```
 
 本项目没有 `ports` 映射，是因为使用了 `network_mode: host`。CUPS 的 `631` 端口和 AirPrint 的 mDNS 服务直接使用 NAS 主机网络，这样才能被 iOS/macOS 自动发现。
 
